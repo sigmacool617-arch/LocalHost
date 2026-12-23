@@ -1,4 +1,4 @@
-package margy.localhost;
+package kentgoroo.localhost;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -17,8 +17,8 @@ import org.json.JSONObject;
 /** Держит процесс живым, пока локальный сервер запущен, и показывает уведомление. */
 public class ServerService extends Service {
 
-    static final String ACTION_START = "margy.localhost.action.START";
-    static final String ACTION_STOP = "margy.localhost.action.STOP";
+    static final String ACTION_START = "kentgoroo.localhost.action.START";
+    static final String ACTION_STOP = "kentgoroo.localhost.action.STOP";
     private static final String CHANNEL_ID = "localhost_server";
     private static final int NOTIF_ID = 4101;
 

@@ -39,14 +39,14 @@ A native Android app: serves HTML sites from phone storage at `http://127.0.0.1:
 
 ## Technical details
 
-- Package: `margy.localhost`, version 1.0.0.
+- Package: `kentgoroo.localhost`, version 1.0.0.
 - Client: WebView with a local `assets/www/index.html` page (HTML/CSS/JS) and `window.Android` bridge (Java).
 - Localization: Russian strings are keys of the `I18N_EN` dictionary in `core.js`; the native part (`ServerManager.tr`, notification, preview) takes the language from the saved `app_lang` preference, synced by the UI via `setLang`.
 - Server and source storage: `ServerManager` (custom HTTP server on `ServerSocket`, 8-thread pool, log up to 200 entries, folder index up to 30,000 files). Source is read via SAF (`DocumentsContract`), URI permissions are persisted.
 - Theme: colors are generated offline with Material Color Utilities 0.4.0 (`assets/www/mcu.bundle.js`), `SchemeTonalSpot`; system bars are tinted by the native part.
 - Service: `ServerService` (foreground, `specialUse` type, notification with "Stop" action).
 - Icons: Material Symbols Rounded, Roboto font (stored in `assets/www`).
-- Signature: APK is signed with v2 + v3 schemes (test key `MargyCode`; a custom key is required for store publishing).
+- Signature: APK is signed with v2 + v3 schemes (test key `Kentgoroo`; a custom key is required for store publishing).
 
 ## Building from source
 
@@ -70,7 +70,7 @@ To sign with your own key: `KEYSTORE=/path/to/key.p12 STOREPASS=password sh tool
 
 Layout:
 
-- `src/margy/localhost/` — `ServerManager.java`, `Bridge.java`, `MainActivity.java`, `ServerService.java`, `PreviewActivity.java`, `Bars.java`;
+- `src/kentgoroo/localhost/` — `ServerManager.java`, `Bridge.java`, `MainActivity.java`, `ServerService.java`, `PreviewActivity.java`, `Bars.java`;
 - `assets/www/` — UI: `index.html`, `styles.css`, `core.js` (state, theme, utilities), `views.js` (screens and sheets), `app.js` (flows), `icons.js`, `mcu.bundle.js`, fonts;
 - `assets/demo/` — built-in demo site;
 - `res/` — manifest resources, themes, icons;
@@ -130,14 +130,14 @@ Layout:
 
 ## Технические детали
 
-- Пакет: `margy.localhost`, версия 1.0.0.
+- Пакет: `kentgoroo.localhost`, версия 1.0.0.
 - Клиент: WebView с локальной страницей `assets/www/index.html` (HTML/CSS/JS) и мостом `window.Android` (Java).
 - Локализация: русские строки — ключи словаря `I18N_EN` в `core.js`; нативная часть (`ServerManager.tr`, уведомление, просмотр) берёт язык из сохранённой настройки `app_lang`, которую интерфейс синхронизирует через `setLang`.
 - Сервер и хранение источника: `ServerManager` (собственный HTTP-сервер на `ServerSocket`, пул из 8 потоков, журнал до 200 записей, индекс папки до 30 000 файлов). Источник читается через SAF (`DocumentsContract`), права на URI сохраняются.
 - Тема: цвета строятся офлайн через Material Color Utilities 0.4.0 (файл `assets/www/mcu.bundle.js`), `SchemeTonalSpot`; системные панели перекрашиваются нативной частью.
 - Служба: `ServerService` (foreground, тип `specialUse`, уведомление с действием «Остановить»).
 - Иконки: Material Symbols Rounded, шрифт Roboto (лежат в `assets/www`).
-- Подпись: APK подписан схемами v2 + v3 (тестовый ключ `MargyCode`; для публикации в магазине нужен свой ключ).
+- Подпись: APK подписан схемами v2 + v3 (тестовый ключ `Kentgoroo`; для публикации в магазине нужен свой ключ).
 
 ## Сборка из исходников
 
@@ -161,7 +161,7 @@ sh tools/build.sh            # соберёт LocalHost.apk в корне про
 
 Структура:
 
-- `src/margy/localhost/` — `ServerManager.java`, `Bridge.java`, `MainActivity.java`, `ServerService.java`, `PreviewActivity.java`, `Bars.java`;
+- `src/kentgoroo/localhost/` — `ServerManager.java`, `Bridge.java`, `MainActivity.java`, `ServerService.java`, `PreviewActivity.java`, `Bars.java`;
 - `assets/www/` — интерфейс: `index.html`, `styles.css`, `core.js` (состояние, тема, утилиты), `views.js` (экраны и шторки), `app.js` (сценарии), `icons.js`, `mcu.bundle.js`, шрифты;
 - `assets/demo/` — встроенный демо-сайт;
 - `res/` — манифест-ресурсы, темы, иконки;

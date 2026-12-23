@@ -1,4 +1,4 @@
-package margy.localhost;
+package kentgoroo.localhost;
 
 import android.app.Activity;
 import android.app.WallpaperManager;

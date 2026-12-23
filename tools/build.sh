@@ -44,8 +44,8 @@ fi
 # --- Пути по умолчанию ---
 # Запасной вариант для сборки на телефоне (готовые jar и aapt2 лежат вне проекта).
 PHONE_TOOLS=/root/apk/tools
-PHONE_AAPT2=/data/data/cat.narezany.margycode/cache/tmp/opencode/aapt/aapt2
-PHONE_AAPT2LIB=/data/data/cat.narezany.margycode/cache/tmp/opencode/aapt/lib
+PHONE_AAPT2="$PHONE_TOOLS/aapt2"
+PHONE_AAPT2LIB="$PHONE_TOOLS/aapt2lib"
 
 if [ -z "$ANDROID_JAR" ]; then
     if [ -n "$PLAT" ] && [ -f "$SDK/platforms/$PLAT/android.jar" ]; then

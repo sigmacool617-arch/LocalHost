@@ -1,4 +1,4 @@
-package margy.localhost;
+package kentgoroo.localhost;
 
 import android.content.ContentResolver;
 import android.content.Context;

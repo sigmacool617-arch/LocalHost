@@ -28,7 +28,7 @@ public class Sign {
         }
 
         ApkSigner.SignerConfig cfg =
-                new ApkSigner.SignerConfig.Builder("MargyCode", key, chain).build();
+                new ApkSigner.SignerConfig.Builder("Kentgoroo", key, chain).build();
 
         new ApkSigner.Builder(Collections.singletonList(cfg))
                 .setInputApk(new File(in))
