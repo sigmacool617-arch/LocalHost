@@ -78,7 +78,7 @@ Layout:
 
 ## License
 
-[MIT](LICENSE) © 2026 Narezany — free to use, modify and distribute with attribution and without warranty.
+[MIT](LICENSE) © 2026 Kentgoroo — free to use, modify and distribute with attribution and without warranty.
 
 ## Limitations
 
@@ -169,7 +169,7 @@ sh tools/build.sh            # соберёт LocalHost.apk в корне про
 
 ## Лицензия
 
-[MIT](LICENSE) © 2026 Narezany — код можно свободно использовать, изменять и распространять с указанием авторства и без гарантий.
+[MIT](LICENSE) © 2026 Kentgoroo — код можно свободно использовать, изменять и распространять с указанием авторства и без гарантий.
 
 ## Ограничения
 
