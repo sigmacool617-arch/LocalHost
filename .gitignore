@@ -1,0 +1,14 @@
+# Сборка
+/build/
+*.apk
+*.idsig
+
+# Ключи и подписи
+*.p12
+*.jks
+*.keystore
+
+# Прочее
+.DS_Store
+Thumbs.db
+*.log

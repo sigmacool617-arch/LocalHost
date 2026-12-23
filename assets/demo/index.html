@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LocalHost — демо-сайт</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">LH</span><span>LocalHost</span></div>
+    <nav>
+      <a class="active" href="index.html">Главная</a>
+      <a href="about.html">О демо</a>
+      <a href="style.css" target="_blank" rel="noopener">CSS</a>
+      <a href="app.js" target="_blank" rel="noopener">JS</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="glow"></div>
+      <span class="pill">Демо-сайт работает с локального сервера</span>
+      <h1>Ваш сайт —<br>прямо в телефоне</h1>
+      <p>Эта страница загружена с сервера LocalHost по адресу <code id="addr">127.0.0.1</code>. Стили, скрипт и иконка тоже пришли с него — значит, статика раздаётся правильно.</p>
+      <div class="actions">
+        <a class="btn primary" href="#features">Что дальше</a>
+        <button class="btn ghost" id="pingBtn" type="button">Посчитать нажатия: <b id="pingCount">0</b></button>
+      </div>
+    </section>
+
+    <section class="cards" id="features">
+      <article class="card">
+        <div class="ic ic-a">01</div>
+        <h2>Папка с сайтом</h2>
+        <p>Укажите папку с <code>index.html</code> — стили, скрипты и картинки из неё подхватятся автоматически.</p>
+      </article>
+      <article class="card">
+        <div class="ic ic-b">02</div>
+        <h2>Локальная сеть</h2>
+        <p>Включите доступ по Wi‑Fi — и откройте сайт на компьютере или планшете в той же сети.</p>
+      </article>
+      <article class="card">
+        <div class="ic ic-c">03</div>
+        <h2>Журнал запросов</h2>
+        <p>Каждый заход и файл видны во вкладке «Журнал»: код ответа, размер, время. Откройте и проверьте!</p>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h2>Живой пример работы JS</h2>
+      <p>Нажмите на тему — скрипт <code>app.js</code> меняет оформление и сохраняет выбор в браузере.</p>
+      <div class="themes" role="group" aria-label="Тема демо-сайта">
+        <button class="theme-btn on" data-theme="light" type="button">Светлая</button>
+        <button class="theme-btn" data-theme="dark" type="button">Тёмная</button>
+      </div>
+      <p class="meta">Файлов в демо-папке: 5 · их можно открыть по ссылкам в шапке.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>LocalHost · демо-страница</span>
+    <a href="about.html">О демо →</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

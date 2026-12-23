@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>LocalHost</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner" id="topbarInner">
+      <div class="brand-mark"><span class="icon" data-icon="rocket"></span></div>
+      <div class="brand-copy">
+        <div class="brand-overline">LocalHost</div>
+        <div class="brand-title-row">
+          <h1 class="brand-title" id="topTitle">Сервер</h1>
+          <span class="count-badge" id="presetCount" hidden>0</span>
+        </div>
+      </div>
+      <div class="topbar-actions" id="topActions">
+        <button class="icon-btn" id="btnTheme" aria-label="Открыть дизайн"><span class="icon" data-icon="palette"></span></button>
+        <button class="icon-btn" id="btnClearTop" aria-label="Очистить журнал" hidden><span class="icon" data-icon="delete_sweep"></span></button>
+        <button class="icon-btn" id="btnInfo" aria-label="О приложении" hidden><span class="icon" data-icon="info"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ===== Сервер ===== -->
+    <section class="pane active" id="pane-server" data-pane="server">
+      <div class="pane-inner">
+        <div class="hero" id="hero">
+          <div class="hero-dots"></div>
+          <div class="hero-decor d1"></div>
+          <div class="hero-decor d2"></div>
+          <div class="hero-top">
+            <div class="status-pill"><span class="status-dot"></span><span id="heroStatus">Остановлен</span></div>
+            <div class="hero-tag"><span class="icon" data-icon="lan"></span><span id="heroTag">127.0.0.1:8080</span></div>
+          </div>
+          <div class="hero-main">
+            <div class="hero-copy">
+              <div class="hero-title" id="heroTitle">Локальный сервер</div>
+              <div class="hero-desc" id="heroDesc">Запустите сервер, чтобы открыть сайт в браузере</div>
+            </div>
+            <button class="power-btn" id="btnPower" aria-label="Запустить сервер"><span class="icon" id="powerIcon" data-icon="power_settings_new"></span></button>
+          </div>
+          <div class="hero-url">
+            <div class="url-pill"><span class="icon" data-icon="link"></span><span class="mono" id="heroUrl">http://127.0.0.1:8080</span></div>
+            <button class="icon-btn url-copy" id="btnCopyUrl" aria-label="Скопировать адрес"><span class="icon" data-icon="content_copy"></span></button>
+          </div>
+          <div id="heroLanWrap" hidden>
+            <div class="url-pill lan-url">
+              <span class="icon" data-icon="wifi_tethering"></span>
+              <span class="mono" id="heroLanUrl">http://192.168.0.1:8080</span>
+              <button class="lan-copy" id="btnCopyLan" aria-label="Скопировать адрес в сети"><span class="icon" data-icon="content_copy"></span></button>
+            </div>
+            <div class="lan-hint"><span class="icon" data-icon="info"></span><span>Страница доступна другим устройствам в этой же сети Wi‑Fi</span></div>
+          </div>
+          <div class="hero-actions">
+            <button class="btn filled" id="btnOpen"><span class="icon" data-icon="open_in_browser"></span><span id="btnOpenLabel">Открыть в браузере</span></button>
+            <button class="btn soft-hero" id="btnPreview"><span class="icon" data-icon="preview"></span><span>Просмотр</span></button>
+          </div>
+          <div class="hero-stats">
+            <span class="hstat"><span class="icon" data-icon="receipt_long"></span><span id="statReq">0 запросов</span></span>
+            <span class="hstat"><span class="icon" data-icon="database"></span><span id="statBytes">0 Б</span></span>
+            <span class="hstat"><span class="icon" data-icon="timer"></span><span id="statTime">00:00</span></span>
+          </div>
+        </div>
+
+        <div class="card tap" id="sourceCard" role="button" tabindex="0" aria-label="Изменить источник сайта">
+          <div class="card-head">
+            <div class="chip-icon primary"><span class="icon" data-icon="folder_open"></span></div>
+            <div class="card-titles">
+              <div class="card-title">Источник сайта</div>
+              <div class="card-sub">Что раздаёт сервер</div>
+            </div>
+            <button class="text-btn" id="btnSourceChange">Изменить<span class="icon" data-icon="chevron_right"></span></button>
+          </div>
+          <div class="source-body">
+            <div class="source-ic"><span class="icon" id="sourceIcon" data-icon="web"></span></div>
+            <div class="source-copy">
+              <div class="source-name" id="sourceName">Демо-сайт</div>
+              <div class="source-meta" id="sourceMeta">Встроенная страница LocalHost</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="portCard">
+          <div class="card-head">
+            <div class="chip-icon"><span class="icon" data-icon="lan"></span></div>
+            <div class="card-titles">
+              <div class="card-title">Порт</div>
+              <div class="card-sub">Допустимый диапазон: 1024–49151</div>
+            </div>
+            <span class="badge soft" id="portBadge">Проверка…</span>
+          </div>
+          <div class="port-row">
+            <button class="step-btn" id="portMinus" aria-label="Уменьшить порт"><span class="icon" data-icon="remove"></span></button>
+            <div class="port-field" id="portFieldWrap">
+              <input id="portInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" spellcheck="false" aria-label="Номер порта" value="8080">
+            </div>
+            <button class="step-btn" id="portPlus" aria-label="Увеличить порт"><span class="icon" data-icon="add"></span></button>
+          </div>
+          <div class="helper" id="portHelper"></div>
+          <div class="chips-label">Быстрый выбор</div>
+          <div class="chips" id="quickChips"></div>
+          <div class="switch-row">
+            <div class="switch-copy">
+              <div class="switch-title"><span class="icon" data-icon="wifi_tethering"></span>Доступ по локальной сети</div>
+              <div class="switch-sub">Открыть сайт другим устройствам в той же Wi‑Fi. Иначе сервер виден только на этом телефоне.</div>
+            </div>
+            <button class="switch" id="lanSwitch" role="switch" aria-checked="false" aria-label="Доступ по локальной сети"></button>
+          </div>
+        </div>
+        <div style="height:10px"></div>
+      </div>
+    </section>
+
+    <!-- ===== Пресеты ===== -->
+    <section class="pane" id="pane-presets" data-pane="presets">
+      <div class="pane-inner">
+        <div class="pane-title">
+          <div>
+            <h2>Пресеты</h2>
+            <p>Готовые связки порта и источника — запуск в одно касание</p>
+          </div>
+        </div>
+        <div id="presetsList"></div>
+        <div class="reset-row">
+          <button class="text-btn" id="btnResetPresets"><span class="icon" data-icon="restart_alt"></span>Сбросить пресеты</button>
+        </div>
+        <div style="height:80px"></div>
+      </div>
+    </section>
+
+    <!-- ===== Журнал ===== -->
+    <section class="pane" id="pane-journal" data-pane="journal">
+      <div class="pane-inner">
+        <div class="card" style="margin-top:6px">
+          <div class="journal-status" id="journalStatus">
+            <span class="jstatus-dot"></span>
+            <div class="jstatus-copy">
+              <div class="jstatus-title" id="jStatusTitle">Сервер остановлен</div>
+              <div class="jstatus-sub" id="jStatusSub">Запустите сервер на вкладке «Сервер»</div>
+            </div>
+            <span class="badge soft" id="jStatusBadge">Выкл</span>
+          </div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-ic"><span class="icon" data-icon="receipt_long"></span></div>
+            <div class="stat-value" id="jReq">0</div>
+            <div class="stat-label">Запросов</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-ic"><span class="icon" data-icon="database"></span></div>
+            <div class="stat-value" id="jBytes">0 Б</div>
+            <div class="stat-label">Отдано данных</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-ic"><span class="icon" data-icon="timer"></span></div>
+            <div class="stat-value" id="jTime">00:00</div>
+            <div class="stat-label">Время работы</div>
+          </div>
+        </div>
+        <div class="log-card">
+          <div class="log-card-head">
+            <div class="log-card-title"><span class="icon sm" data-icon="receipt_long"></span>Журнал запросов<span class="log-count" id="logCount">0</span></div>
+            <button class="text-btn danger tiny" id="btnClearLogs"><span class="icon" data-icon="delete_sweep"></span>Очистить</button>
+          </div>
+          <div id="logArea"></div>
+        </div>
+        <div style="height:10px"></div>
+      </div>
+    </section>
+
+    <!-- ===== Дизайн ===== -->
+    <section class="pane" id="pane-design" data-pane="design">
+      <div class="pane-inner">
+        <div class="pane-title" style="margin-top:6px">
+          <div>
+            <h2>Дизайн</h2>
+            <p>Material 3 · цвета подстраиваются под тему</p>
+          </div>
+        </div>
+        <div class="theme-preview" id="themePreview">
+          <div class="tp-glow"></div>
+          <div class="tp-top">
+            <div class="tp-mark"><span class="icon" data-icon="rocket"></span></div>
+            <div class="tp-name">LocalHost</div>
+            <div class="tp-chip" id="tpScheme">Индиго</div>
+          </div>
+          <div class="tp-hero">
+            <div><b>Локальный сервер</b><span>http://127.0.0.1:8080</span></div>
+            <div class="tp-power"><span class="icon" data-icon="power_settings_new"></span></div>
+          </div>
+          <div class="tp-row">
+            <div class="tp-tile hi">
+              <b>Пресеты</b><span>5 готовых</span>
+              <div class="tp-dots"><span class="tp-dot" style="background:var(--primary)"></span><span class="tp-dot" style="background:var(--secondary)"></span><span class="tp-dot" style="background:var(--tertiary)"></span></div>
+            </div>
+            <div class="tp-tile">
+              <b>Журнал</b><span>Запросы</span>
+              <div class="tp-dots"><span class="tp-dot" style="background:var(--primary-container)"></span><span class="tp-dot" style="background:var(--tertiary-container)"></span><span class="tp-dot" style="background:var(--error-container)"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card design-card">
+          <div class="block-title"><span class="icon" data-icon="flare"></span>Тема оформления</div>
+          <div class="block-sub">Светлая, тёмная или автоматически как в системе</div>
+          <div class="segmented" id="segMode" role="radiogroup" aria-label="Тема оформления">
+            <button class="seg-btn" data-mode="light" role="radio">Светлая</button>
+            <button class="seg-btn" data-mode="system" role="radio">Системная</button>
+            <button class="seg-btn" data-mode="dark" role="radio">Тёмная</button>
+          </div>
+        </div>
+
+        <div class="card design-card">
+          <div class="block-title"><span class="icon" data-icon="palette"></span>Цветовая схема</div>
+          <div class="block-sub">Динамический цвет берётся из обоев (Android 12+), либо выберите свой оттенок</div>
+          <div class="palette-grid" id="paletteGrid"></div>
+          <div class="swatch-hint">
+            <span class="icon" data-icon="info"></span>
+            <span id="paletteHint">Цвета интерфейса строятся по алгоритмам Material Color Utilities.</span>
+          </div>
+        </div>
+
+        <div class="card design-card">
+          <div class="block-title"><span class="icon" data-icon="visibility"></span>Контраст</div>
+          <div class="block-sub">Насколько контрастными будут надписи и фоны</div>
+          <div class="segmented" id="segContrast" role="radiogroup" aria-label="Контраст">
+            <button class="seg-btn" data-contrast="standard" role="radio">Обычный</button>
+            <button class="seg-btn" data-contrast="medium" role="radio">Средний</button>
+            <button class="seg-btn" data-contrast="high" role="radio">Высокий</button>
+          </div>
+        </div>
+
+        <div class="card design-card">
+          <div class="switch-row" style="margin-top:0;padding-top:0;border-top:0">
+            <div class="switch-copy">
+              <div class="switch-title"><span class="icon" data-icon="rocket"></span>Автозапуск при открытии</div>
+              <div class="switch-sub">Поднимать сервер сразу при входе в приложение</div>
+            </div>
+            <button class="switch" id="autoStartSwitch" role="switch" aria-checked="false" aria-label="Автозапуск при открытии"></button>
+          </div>
+        </div>
+
+        <div class="about-card">
+          <div class="hero-dots"></div>
+          <div class="about-badge"><span class="icon" data-icon="rocket"></span></div>
+          <div class="about-name">LocalHost</div>
+          <div class="about-ver">Версия <span id="aboutVersion">1.0.0</span> · Material You</div>
+          <div class="about-text">Карманный веб-сервер: раздавайте HTML-сайты из памяти телефона и открывайте их в браузере или встроенном просмотре.</div>
+          <div class="about-actions">
+            <button class="btn" id="btnAbout"><span class="icon" data-icon="info"></span>Как пользоваться</button>
+            <button class="btn" id="btnAboutCredits"><span class="icon" data-icon="flare"></span>О технологиях</button>
+          </div>
+        </div>
+        <div style="height:10px"></div>
+      </div>
+    </section>
+  </main>
+
+  <button class="fab hide" id="addPresetFab" aria-label="Новый пресет"><span class="icon" data-icon="add"></span><span>Новый пресет</span></button>
+
+  <nav class="navbar" id="navbar" aria-label="Разделы">
+    <div class="nav-inner" id="navInner">
+      <button class="nav-item active" data-tab="server"><span class="nav-ind"><span class="icon" data-icon="power_settings_new"></span></span><span class="nav-label">Сервер</span></button>
+      <button class="nav-item" data-tab="presets"><span class="nav-ind"><span class="icon" data-icon="bookmark"></span></span><span class="nav-label">Пресеты</span></button>
+      <button class="nav-item" data-tab="journal"><span class="nav-ind"><span class="icon" data-icon="receipt_long"></span></span><span class="nav-label">Журнал</span></button>
+      <button class="nav-item" data-tab="design"><span class="nav-ind"><span class="icon" data-icon="palette"></span></span><span class="nav-label">Дизайн</span></button>
+    </div>
+  </nav>
+</div>
+
+<!-- Шторка -->
+<div class="scrim" id="sheetScrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <div style="flex:1;min-width:0">
+      <div class="sheet-title" id="sheetTitle">Выбор источника</div>
+      <div class="sheet-sub" id="sheetSub" hidden></div>
+    </div>
+    <button class="icon-btn" id="sheetClose" aria-label="Закрыть"><span class="icon" data-icon="close"></span></button>
+  </div>
+  <div class="sheet-content" id="sheetContent"></div>
+</div>
+
+<!-- Меню -->
+<div class="menu-scrim" id="menuScrim"></div>
+<div class="menu" id="menu" role="menu"></div>
+
+<!-- Диалог -->
+<div class="dialog-scrim" id="dialogScrim"></div>
+<div class="dialog-wrap"><div class="dialog" id="dialog" role="alertdialog" aria-modal="true"></div></div>
+
+<!-- Снэкбар -->
+<div class="snackbar" id="snackbar"><span class="snack-text" id="snackText"></span><button class="snack-action" id="snackAction" hidden></button></div>
+
+<script src="mcu.bundle.js"></script>
+<script src="icons.js"></script>
+<script src="core.js"></script>
+<script src="views.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

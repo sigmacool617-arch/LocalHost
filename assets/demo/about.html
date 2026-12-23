@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>О демо — LocalHost</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">LH</span><span>LocalHost</span></div>
+    <nav>
+      <a href="index.html">Главная</a>
+      <a class="active" href="about.html">О демо</a>
+      <a href="style.css" target="_blank" rel="noopener">CSS</a>
+      <a href="app.js" target="_blank" rel="noopener">JS</a>
+    </nav>
+  </header>
+  <main class="about">
+    <span class="pill" style="background:var(--accent);color:var(--accent-fg)">Вторая страница демо-сайта</span>
+    <h1>Как устроен этот демо-сайт</h1>
+    <p>Он лежит внутри приложения LocalHost и раздаётся локальным сервером. Сейчас вы открыли его по адресу <code id="serverAddr">127.0.0.1</code>.</p>
+    <ul>
+      <li><b>index.html</b> — главная страница с описанием и интерактивной кнопкой.</li>
+      <li><b>about.html</b> — эта страница, переход на неё тоже попадёт в журнал запросов.</li>
+      <li><b>style.css</b> — оформление и две темы: светлая и тёмная.</li>
+      <li><b>app.js</b> — переключатель темы, счётчик нажатий и подстановка адреса.</li>
+      <li><b>favicon.svg</b> — иконка сайта: браузер запрашивает её автоматически.</li>
+    </ul>
+    <p>Чтобы раздавать собственный сайт, вернитесь в приложение LocalHost, откройте вкладку «Сервер» и выберите папку с файлами или один HTML-файл.</p>
+    <a class="back" href="index.html">← На главную</a>
+  </main>
+  <footer>
+    <span>LocalHost · демо-страница</span>
+    <a href="index.html">На главную</a>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>
