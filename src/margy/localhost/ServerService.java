@@ -47,11 +47,15 @@ public class ServerService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        ensureChannel(ServerManager.get(this));
+    }
+
+    private void ensureChannel(ServerManager sm) {
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        if (nm != null && nm.getNotificationChannel(CHANNEL_ID) == null) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "Локальный сервер",
-                    NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription("Работающий локальный сервер LocalHost");
+        if (nm != null) {
+            NotificationChannel ch = new NotificationChannel(CHANNEL_ID,
+                    sm.tr("Локальный сервер", "Local server"), NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription(sm.tr("Работающий локальный сервер LocalHost", "LocalHost server is running"));
             ch.setShowBadge(false);
             ch.setSound(null, null);
             ch.enableVibration(false);
@@ -75,6 +79,7 @@ public class ServerService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
+        ensureChannel(sm);
         Notification n = buildNotification(sm);
         try {
             if (Build.VERSION.SDK_INT >= 34) {
@@ -101,9 +106,21 @@ public class ServerService extends Service {
         JSONObject snap = sm.snapshot();
         int port = snap.optInt("port", 8080);
         String srcName = "";
+        String srcMode = "";
         try {
-            srcName = snap.optJSONObject("source") == null ? "" : snap.optJSONObject("source").optString("name", "");
+            JSONObject src = snap.optJSONObject("source");
+            if (src != null) {
+                srcName = src.optString("name", "");
+                srcMode = src.optString("mode", "");
+            }
         } catch (Exception ignored) {
+        }
+        if ("demo".equals(srcMode) || "Демо-сайт".equals(srcName) || "Демо-страница".equals(srcName)) {
+            srcName = sm.tr("Демо-сайт", "Demo site");
+        } else if ("Папка".equals(srcName)) {
+            srcName = sm.tr("Папка", "Folder");
+        } else if ("HTML-файл".equals(srcName)) {
+            srcName = sm.tr("HTML-файл", "HTML file");
         }
         boolean lan = snap.optBoolean("lan", false);
 
@@ -123,12 +140,12 @@ public class ServerService extends Service {
         else b = new Notification.Builder(this);
 
         Notification.Action stopAction = new Notification.Action.Builder(
-                Icon.createWithResource(this, R.drawable.ic_stat_stop), "Остановить", stopPi).build();
+                Icon.createWithResource(this, R.drawable.ic_stat_stop), sm.tr("Остановить", "Stop"), stopPi).build();
 
         b.setSmallIcon(R.drawable.ic_stat_server)
-                .setContentTitle("LocalHost работает")
+                .setContentTitle(sm.tr("LocalHost работает", "LocalHost is running"))
                 .setContentText(line)
-                .setStyle(new Notification.BigTextStyle().bigText(line + (lan ? "\nДоступен по локальной сети" : "")))
+                .setStyle(new Notification.BigTextStyle().bigText(line + (lan ? sm.tr("\nДоступен по локальной сети", "\nAvailable on the local network") : "")))
                 .setContentIntent(content)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)

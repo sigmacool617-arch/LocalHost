@@ -41,6 +41,11 @@ public class PreviewActivity extends Activity {
     private String lastFailedUrl = null;
     private boolean showingError = false;
     private String localIp = "";
+    private boolean en = false;
+
+    private String tr(String ru, String eng) {
+        return en ? eng : ru;
+    }
 
     private boolean dark;
     private int cPrimary, cSurface, cOnSurface, cSurfaceContainer, cSurfaceContainerHigh,
@@ -68,6 +73,9 @@ public class PreviewActivity extends Activity {
             finish();
             return;
         }
+        String lang = intent.getStringExtra("lang");
+        if (!"ru".equals(lang) && !"en".equals(lang)) lang = ServerManager.get(this).getLang();
+        en = "en".equals(lang);
         dark = intent.getBooleanExtra("dark", false);
         cPrimary = color(intent, "c_primary", 0xFF6750A4);
         cSurface = color(intent, "c_surface", dark ? 0xFF141218 : 0xFFFDF7FF);
@@ -172,7 +180,7 @@ public class PreviewActivity extends Activity {
                     Intent i = new Intent(Intent.ACTION_GET_CONTENT);
                     i.addCategory(Intent.CATEGORY_OPENABLE);
                     i.setType("*/*");
-                    startActivityForResult(Intent.createChooser(i, "Выберите файл"), REQ_FILE);
+                    startActivityForResult(Intent.createChooser(i, tr("Выберите файл", "Choose a file")), REQ_FILE);
                     return true;
                 } catch (Throwable t) {
                     fileCallback = null;
@@ -207,11 +215,11 @@ public class PreviewActivity extends Activity {
         bar.setElevation(dp(8));
         bar.setPadding(dp(6), dp(6), dp(6), dp(6));
 
-        backBtn = makeButton(R.drawable.ic_back, "Назад");
-        forwardBtn = makeButton(R.drawable.ic_forward, "Вперёд");
-        reloadBtn = makeButton(R.drawable.ic_refresh, "Обновить");
-        externalBtn = makeButton(R.drawable.ic_external, "Открыть в браузере");
-        closeBtn = makeButton(R.drawable.ic_close, "Закрыть");
+        backBtn = makeButton(R.drawable.ic_back, tr("Назад", "Back"));
+        forwardBtn = makeButton(R.drawable.ic_forward, tr("Вперёд", "Forward"));
+        reloadBtn = makeButton(R.drawable.ic_refresh, tr("Обновить", "Reload"));
+        externalBtn = makeButton(R.drawable.ic_external, tr("Открыть в браузере", "Open in browser"));
+        closeBtn = makeButton(R.drawable.ic_close, tr("Закрыть", "Close"));
 
         backBtn.setOnClickListener(v -> {
             if (web.canGoBack()) web.goBack();
@@ -300,7 +308,7 @@ public class PreviewActivity extends Activity {
             Intent i = new Intent(Intent.ACTION_VIEW, u);
             startActivity(i);
         } catch (Throwable t) {
-            Toast.makeText(this, "Нет приложения для этой ссылки", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, tr("Нет приложения для этой ссылки", "No app can open this link"), Toast.LENGTH_SHORT).show();
         }
         return true;
     }
@@ -312,7 +320,7 @@ public class PreviewActivity extends Activity {
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
         } catch (Throwable t) {
-            Toast.makeText(this, "Не нашлось браузера", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, tr("Не нашлось браузера", "No browser found"), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -326,7 +334,7 @@ public class PreviewActivity extends Activity {
             boolean canB = web != null && web.canGoBack();
             backBtn.setImageResource(R.drawable.ic_back);
             backBtn.setAlpha(1f);
-            backBtn.setContentDescription(canB ? "Назад" : "Закрыть просмотр");
+            backBtn.setContentDescription(canB ? tr("Назад", "Back") : tr("Закрыть просмотр", "Close preview"));
         }
     }
 
@@ -356,9 +364,9 @@ public class PreviewActivity extends Activity {
         currentUrl = failedUrl;
         showingError = true;
         progress.setVisibility(View.GONE);
-        String html = "<!doctype html><html lang=\"ru\"><head><meta charset=\"utf-8\">"
+        String html = "<!doctype html><html lang=\"" + (en ? "en" : "ru") + "\"><head><meta charset=\"utf-8\">"
                 + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-                + "<title>Страница недоступна</title><style>"
+                + "<title>" + esc(tr("Страница недоступна", "Page unavailable")) + "</title><style>"
                 + "html,body{margin:0;min-height:100%;background:" + hex(cSurface) + ";color:" + hex(cOnSurface)
                 + ";font-family:Roboto,-apple-system,system-ui,sans-serif}"
                 + "body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}"
@@ -372,9 +380,10 @@ public class PreviewActivity extends Activity {
                 + "a.btn:active{opacity:.86}.hint{margin-top:16px;font-size:12px;opacity:.55;word-break:break-all}"
                 + "</style></head><body><div class=\"card\">"
                 + "<div class=\"ic\"><svg width=\"42\" height=\"42\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 9v4\"/><path d=\"M12 17h.01\"/><path d=\"M10.3 3.6 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.6a2 2 0 0 0-3.4 0Z\"/></svg></div>"
-                + "<h1>Страница не открылась</h1>"
-                + "<p>Проверьте, что сервер LocalHost всё ещё запущен на этом устройстве, и попробуйте ещё раз.</p>"
-                + "<a class=\"btn\" href=\"" + esc(failedUrl) + "\">Повторить</a>"
+                + "<h1>" + esc(tr("Страница не открылась", "The page did not open")) + "</h1>"
+                + "<p>" + esc(tr("Проверьте, что сервер LocalHost всё ещё запущен на этом устройстве, и попробуйте ещё раз.",
+                "Check that the LocalHost server is still running on this device and try again.")) + "</p>"
+                + "<a class=\"btn\" href=\"" + esc(failedUrl) + "\">" + esc(tr("Повторить", "Retry")) + "</a>"
                 + "<div class=\"hint\">" + esc(failedUrl) + (desc == null || desc.isEmpty() ? "" : "<br>" + esc(desc)) + "</div>"
                 + "</div></body></html>";
         web.loadDataWithBaseURL(failedUrl, html, "text/html", "utf-8", failedUrl);

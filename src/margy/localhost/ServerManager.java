@@ -61,6 +61,7 @@ public final class ServerManager {
     private static final String K_BAR_STATUS = "bar_status";
     private static final String K_BAR_NAV = "bar_nav";
     private static final String K_BAR_DARK = "bar_dark";
+    private static final String K_LANG = "app_lang";
 
     private static ServerManager INSTANCE;
 
@@ -68,6 +69,7 @@ public final class ServerManager {
     private final SharedPreferences prefs;
     private final Object lock = new Object();
     private final Object stateLock = new Object();
+    private volatile String lang = "ru";
 
     // Настройки, пришедшие из интерфейса (JSON).
     private String appStateJson = "";
@@ -161,6 +163,12 @@ public final class ServerManager {
             sourceName = "Демо-страница";
             sourceCount = 0;
         }
+        String savedLang = prefs.getString(K_LANG, "");
+        if ("ru".equals(savedLang) || "en".equals(savedLang)) {
+            lang = savedLang;
+        } else {
+            lang = Locale.getDefault().getLanguage().toLowerCase(Locale.ROOT).startsWith("ru") ? "ru" : "en";
+        }
     }
 
     public static synchronized ServerManager get(Context context) {
@@ -170,6 +178,26 @@ public final class ServerManager {
 
     public SharedPreferences prefs() {
         return prefs;
+    }
+
+    public void setLang(String l) {
+        if ("ru".equals(l) || "en".equals(l)) {
+            lang = l;
+            prefs.edit().putString(K_LANG, l).apply();
+        }
+    }
+
+    public String getLang() {
+        return lang;
+    }
+
+    public boolean isEnglish() {
+        return "en".equals(lang);
+    }
+
+    /** Возвращает строку на текущем языке приложения. */
+    public String tr(String ru, String en) {
+        return "en".equals(lang) ? en : ru;
     }
 
     // ---------------------------------------------------------------------
@@ -216,7 +244,8 @@ public final class ServerManager {
         try {
             listDemo(s, root, "", "demo");
         } catch (IOException e) {
-            throw new SourceException("Не удалось прочитать встроенную демо-страницу.");
+            throw new SourceException(tr("Не удалось прочитать встроенную демо-страницу.",
+                    "Could not read the built-in demo page."));
         }
         sortChildren(root);
         return s;
@@ -282,7 +311,8 @@ public final class ServerManager {
                 if (!c.isNull(2)) mime = c.getString(2);
             }
         } catch (SecurityException e) {
-            throw new SourceException("Нет доступа к выбранному файлу. Выберите его заново.");
+            throw new SourceException(tr("Нет доступа к выбранному файлу. Выберите его заново.",
+                    "No access to the selected file. Choose it again."));
         } catch (Exception ignored) {
         }
         if (name == null || name.trim().isEmpty()) {
@@ -294,9 +324,11 @@ public final class ServerManager {
         try (InputStream in = cr.openInputStream(uri)) {
             if (in == null) throw new IOException("empty stream");
         } catch (SecurityException e) {
-            throw new SourceException("Нет доступа к выбранному файлу. Выберите его заново.");
+            throw new SourceException(tr("Нет доступа к выбранному файлу. Выберите его заново.",
+                    "No access to the selected file. Choose it again."));
         } catch (Exception e) {
-            throw new SourceException("Не удалось открыть выбранный файл.");
+            throw new SourceException(tr("Не удалось открыть выбранный файл.",
+                    "Could not open the selected file."));
         }
         Source s = new Source();
         s.mode = "file";
@@ -321,7 +353,8 @@ public final class ServerManager {
         try {
             rootId = DocumentsContract.getTreeDocumentId(treeUri);
         } catch (Exception e) {
-            throw new SourceException("Не удалось открыть выбранную папку. Выберите её заново.");
+            throw new SourceException(tr("Не удалось открыть выбранную папку. Выберите её заново.",
+                    "Could not open the selected folder. Choose it again."));
         }
         Uri rootDocUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, rootId);
         String rootName = queryName(cr, rootDocUri);
@@ -354,7 +387,8 @@ public final class ServerManager {
                     if (c == null) continue;
                     while (c.moveToNext()) {
                         if (++guard > MAX_FILES + 5000) {
-                            throw new SourceException("В папке слишком много файлов (максимум " + MAX_FILES + ").");
+                            throw new SourceException(tr("В папке слишком много файлов (максимум " + MAX_FILES + ").",
+                                    "The folder has too many files (limit " + MAX_FILES + ")."));
                         }
                         String docId = c.isNull(0) ? null : c.getString(0);
                         if (docId == null) continue;
@@ -382,7 +416,8 @@ public final class ServerManager {
                             n.size = size;
                             s.count++;
                             if (s.count > MAX_FILES) {
-                                throw new SourceException("В папке слишком много файлов (максимум " + MAX_FILES + ").");
+                                throw new SourceException(tr("В папке слишком много файлов (максимум " + MAX_FILES + ").",
+                                        "The folder has too many files (limit " + MAX_FILES + ")."));
                             }
                         }
                     }
@@ -393,9 +428,11 @@ public final class ServerManager {
         } catch (SourceException e) {
             throw e;
         } catch (SecurityException e) {
-            throw new SourceException("Нет доступа к папке «" + rootName + "». Выберите её заново.");
+            throw new SourceException(tr("Нет доступа к папке «" + rootName + "». Выберите её заново.",
+                    "No access to the folder “" + rootName + "”. Choose it again."));
         } catch (Exception e) {
-            throw new SourceException("Не удалось прочитать папку «" + rootName + "».");
+            throw new SourceException(tr("Не удалось прочитать папку «" + rootName + "».",
+                    "Could not read the folder “" + rootName + "”."));
         }
         return s;
     }
@@ -410,16 +447,16 @@ public final class ServerManager {
 
     private Source buildSource(String mode, String uri, String name) throws SourceException {
         if ("demo".equals(mode)) return buildDemoSource();
-        if (uri == null || uri.isEmpty()) throw new SourceException("Источник не выбран.");
+        if (uri == null || uri.isEmpty()) throw new SourceException(tr("Источник не выбран.", "No source selected."));
         Uri u;
         try {
             u = Uri.parse(uri);
         } catch (Exception e) {
-            throw new SourceException("Некорректная ссылка на источник.");
+            throw new SourceException(tr("Некорректная ссылка на источник.", "Invalid source link."));
         }
         if ("tree".equals(mode)) return buildTreeSource(u);
         if ("file".equals(mode)) return buildFileSource(u, name);
-        throw new SourceException("Неизвестный тип источника.");
+        throw new SourceException(tr("Неизвестный тип источника.", "Unknown source type."));
     }
 
     private static void sortChildren(Node dir) {
@@ -470,7 +507,8 @@ public final class ServerManager {
             put(res, "error", e.getMessage());
         } catch (Throwable t) {
             put(res, "ok", false);
-            put(res, "error", "Не удалось прочитать выбранный источник.");
+            put(res, "error", tr("Не удалось прочитать выбранный источник.",
+                    "Could not read the selected source."));
         }
         return res;
     }
@@ -507,10 +545,11 @@ public final class ServerManager {
                     restartError = se.getMessage();
                     restartCode = "source";
                 } catch (BindException be) {
-                    restartError = "Порт " + target + " уже занят другим приложением.";
+                    restartError = tr("Порт " + target + " уже занят другим приложением.",
+                            "Port " + target + " is already in use by another app.");
                     restartCode = "busy";
                 } catch (Exception e) {
-                    restartError = "Не удалось перезапустить сервер.";
+                    restartError = tr("Не удалось перезапустить сервер.", "Could not restart the server.");
                     restartCode = "error";
                 }
             }
@@ -546,7 +585,7 @@ public final class ServerManager {
         if (reqPort < MIN_PORT || reqPort > MAX_PORT) {
             put(res, "ok", false);
             put(res, "code", "invalid");
-            put(res, "error", "Порт должен быть от 1024 до 49151.");
+            put(res, "error", tr("Порт должен быть от 1024 до 49151.", "Port must be from 1024 to 49151."));
             return res;
         }
         synchronized (stateLock) {
@@ -568,11 +607,13 @@ public final class ServerManager {
             } catch (BindException be) {
                 put(res, "ok", false);
                 put(res, "code", "busy");
-                put(res, "error", "Порт " + reqPort + " уже занят другим приложением.");
+                put(res, "error", tr("Порт " + reqPort + " уже занят другим приложением.",
+                        "Port " + reqPort + " is already in use by another app."));
             } catch (Exception e) {
                 put(res, "ok", false);
                 put(res, "code", "error");
-                put(res, "error", "Не удалось запустить сервер. Попробуйте другой порт.");
+                put(res, "error", tr("Не удалось запустить сервер. Попробуйте другой порт.",
+                        "Could not start the server. Try another port."));
             }
         }
         return res;
@@ -843,7 +884,7 @@ public final class ServerManager {
             String[] parts = reqLine.split(" ");
             if (parts.length < 3) {
                 sendSimple(out, 400, "Bad Request", "text/plain; charset=utf-8",
-                        "Некорректный запрос".getBytes(StandardCharsets.UTF_8), false, null);
+                        tr("Некорректный запрос", "Bad request").getBytes(StandardCharsets.UTF_8), false, null);
                 return;
             }
             String method = parts[0];
@@ -851,7 +892,7 @@ public final class ServerManager {
             String version = parts[2];
             if (!version.startsWith("HTTP/")) {
                 sendSimple(out, 400, "Bad Request", "text/plain; charset=utf-8",
-                        "Некорректный запрос".getBytes(StandardCharsets.UTF_8), false, null);
+                        tr("Некорректный запрос", "Bad request").getBytes(StandardCharsets.UTF_8), false, null);
                 return;
             }
             // Дочитываем заголовки.
@@ -862,7 +903,7 @@ public final class ServerManager {
                 headerBytes += line.length();
                 if (headerBytes > 131072) {
                     sendSimple(out, 431, "Request Header Fields Too Large", "text/plain; charset=utf-8",
-                            "Слишком большие заголовки".getBytes(StandardCharsets.UTF_8), false, null);
+                            tr("Слишком большие заголовки", "Request headers too large").getBytes(StandardCharsets.UTF_8), false, null);
                     return;
                 }
                 int colon = line.indexOf(':');
@@ -893,13 +934,13 @@ public final class ServerManager {
                 String allow = "GET, HEAD";
                 // Для методов без тела сразу отвечаем 405.
                 sendSimple(out, 405, "Method Not Allowed", "text/plain; charset=utf-8",
-                        "Поддерживаются только GET и HEAD".getBytes(StandardCharsets.UTF_8), false, allow);
+                        tr("Поддерживаются только GET и HEAD", "Only GET and HEAD are supported").getBytes(StandardCharsets.UTF_8), false, allow);
                 addLog(method, rawPath, 405, 0, startClock);
                 return;
             }
             if (rawPath.length() > 4096) {
                 sendSimple(out, 414, "URI Too Long", "text/plain; charset=utf-8",
-                        "Слишком длинный адрес".getBytes(StandardCharsets.UTF_8), head, null);
+                        tr("Слишком длинный адрес", "URI too long").getBytes(StandardCharsets.UTF_8), head, null);
                 addLog(method, rawPath.substring(0, 200), 414, 0, startClock);
                 return;
             }
@@ -909,13 +950,13 @@ public final class ServerManager {
                 decoded = percentDecode(rawPath);
             } catch (IllegalArgumentException e) {
                 sendSimple(out, 400, "Bad Request", "text/plain; charset=utf-8",
-                        "Некорректный путь".getBytes(StandardCharsets.UTF_8), head, null);
+                        tr("Некорректный путь", "Invalid path").getBytes(StandardCharsets.UTF_8), head, null);
                 addLog(method, rawPath, 400, 0, startClock);
                 return;
             }
             if (decoded.indexOf('\0') >= 0 || decoded.indexOf('\\') >= 0) {
                 sendSimple(out, 400, "Bad Request", "text/plain; charset=utf-8",
-                        "Некорректный путь".getBytes(StandardCharsets.UTF_8), head, null);
+                        tr("Некорректный путь", "Invalid path").getBytes(StandardCharsets.UTF_8), head, null);
                 addLog(method, rawPath, 400, 0, startClock);
                 return;
             }
@@ -924,7 +965,7 @@ public final class ServerManager {
                 rel = normalizeRel(decoded);
             } catch (BadRequest br) {
                 sendSimple(out, br.status, "Forbidden", "text/plain; charset=utf-8",
-                        "Доступ запрещён".getBytes(StandardCharsets.UTF_8), head, null);
+                        tr("Доступ запрещён", "Forbidden").getBytes(StandardCharsets.UTF_8), head, null);
                 addLog(method, rawPath, br.status, 0, startClock);
                 return;
             }
@@ -974,13 +1015,16 @@ public final class ServerManager {
                 out.flush();
                 return;
             }
-            byte[] html = errorPage(404, "Страница не найдена", "В источнике нет файла <code>/" + esc(rel) + "</code>.");
+            byte[] html = errorPage(404, tr("Страница не найдена", "Page not found"),
+                    tr("В источнике нет файла <code>/" + esc(rel) + "</code>.",
+                            "The source has no file <code>/" + esc(rel) + "</code>."));
             int sent = sendSimple(out, 404, "Not Found", "text/html; charset=utf-8", html, head, null);
             addLog(method, displayPath, 404, sent, t0);
             return;
         }
         if (!node.dir && trailing && !rel.isEmpty()) {
-            byte[] html = errorPage(404, "Страница не найдена", "Файл запрошен как папка.");
+            byte[] html = errorPage(404, tr("Страница не найдена", "Page not found"),
+                    tr("Файл запрошен как папка.", "A file was requested as a folder."));
             int sent = sendSimple(out, 404, "Not Found", "text/html; charset=utf-8", html, head, null);
             addLog(method, displayPath, 404, sent, t0);
             return;
@@ -994,12 +1038,15 @@ public final class ServerManager {
                 if (in == null) throw new FileNotFoundException();
                 data = readAll(in);
             } catch (FileNotFoundException e) {
-                byte[] html = errorPage(404, "Файл недоступен", "Файл не найден в источнике.");
+                byte[] html = errorPage(404, tr("Файл недоступен", "File unavailable"),
+                        tr("Файл не найден в источнике.", "File not found in the source."));
                 int sent = sendSimple(out, 404, "Not Found", "text/html; charset=utf-8", html, head, null);
                 addLog(method, displayPath, 404, sent, t0);
                 return;
             } catch (SecurityException e) {
-                byte[] html = errorPage(403, "Нет доступа", "Приложение потеряло доступ к источнику. Выберите его заново.");
+                byte[] html = errorPage(403, tr("Нет доступа", "Access denied"),
+                        tr("Приложение потеряло доступ к источнику. Выберите его заново.",
+                                "The app lost access to the source. Choose it again."));
                 int sent = sendSimple(out, 403, "Forbidden", "text/html; charset=utf-8", html, head, null);
                 addLog(method, displayPath, 403, sent, t0);
                 return;
@@ -1016,7 +1063,9 @@ public final class ServerManager {
         Range rr = parseRange(rangeHeader, total);
         if (rr.present && !rr.valid) {
             String headers = "Content-Range: bytes */" + total + "\r\n";
-            byte[] html = errorPage(416, "Диапазон недоступен", "Запрошенный фрагмент файла вне его размера.");
+            byte[] html = errorPage(416, tr("Диапазон недоступен", "Range not available"),
+                    tr("Запрошенный фрагмент файла вне его размера.",
+                            "The requested byte range is outside the file size."));
             writeHead(out, 416, "Range Not Satisfiable", mime, html.length, headers + "Cache-Control: no-cache\r\n");
             int sent = 0;
             if (!head) {
@@ -1050,14 +1099,17 @@ public final class ServerManager {
             addLog(method, displayPath, status, sent, t0);
         } catch (FileNotFoundException e) {
             if (sent == 0) {
-                byte[] html = errorPage(404, "Файл недоступен", "Файл не найден в источнике.");
+                byte[] html = errorPage(404, tr("Файл недоступен", "File unavailable"),
+                        tr("Файл не найден в источнике.", "File not found in the source."));
                 int n = sendSimple(out, 404, "Not Found", "text/html; charset=utf-8", html, head, null);
                 addLog(method, displayPath, 404, n, t0);
             } else {
                 addLog(method, displayPath, status, sent, t0);
             }
         } catch (SecurityException e) {
-            byte[] html = errorPage(403, "Нет доступа", "Приложение потеряло доступ к источнику. Выберите его заново.");
+            byte[] html = errorPage(403, tr("Нет доступа", "Access denied"),
+                    tr("Приложение потеряло доступ к источнику. Выберите его заново.",
+                            "The app lost access to the source. Choose it again."));
             int n = sendSimple(out, 403, "Forbidden", "text/html; charset=utf-8", html, head, null);
             addLog(method, displayPath, 403, n, t0);
         } finally {
@@ -1135,7 +1187,9 @@ public final class ServerManager {
         Range rr = parseRange(rangeHeader, total);
         if (rr.present && !rr.valid) {
             String headers = "Content-Range: bytes */" + total + "\r\n";
-            byte[] html = errorPage(416, "Диапазон недоступен", "Запрошенный фрагмент файла вне его размера.");
+            byte[] html = errorPage(416, tr("Диапазон недоступен", "Range not available"),
+                    tr("Запрошенный фрагмент файла вне его размера.",
+                            "The requested byte range is outside the file size."));
             writeHead(out, 416, "Range Not Satisfiable", mime, html.length, headers + "Cache-Control: no-cache\r\n");
             int sent = 0;
             if (!head) {
@@ -1224,12 +1278,13 @@ public final class ServerManager {
     // Листинг каталога и страницы ошибок
     // ---------------------------------------------------------------------
 
-    private static byte[] listingHtml(Source src, Node dir) {
+    private byte[] listingHtml(Source src, Node dir) {
+        boolean en = isEnglish();
         StringBuilder sb = new StringBuilder(4096);
         String title = dir.path.isEmpty() ? "/" : "/" + dir.path + "/";
-        sb.append("<!doctype html><html lang=\"ru\"><head><meta charset=\"utf-8\">")
+        sb.append("<!doctype html><html lang=\"").append(en ? "en" : "ru").append("\"><head><meta charset=\"utf-8\">")
                 .append("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">")
-                .append("<title>Содержимое ").append(esc(title)).append("</title>")
+                .append("<title>").append(en ? "Contents of " : "Содержимое ").append(esc(title)).append("</title>")
                 .append("<style>:root{color-scheme:light dark;--bg:#f8f8fb;--card:#fff;--tx:#1b1b1f;--mut:#5d5f66;--pri:#4f5b92;--line:#e4e4ec}")
                 .append("@media(prefers-color-scheme:dark){:root{--bg:#111216;--card:#1b1c22;--tx:#e7e1e6;--mut:#a9a5af;--pri:#b9c3ff;--line:#2c2d36}}")
                 .append("*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,Roboto,sans-serif;padding:24px 16px 40px}")
@@ -1237,21 +1292,24 @@ public final class ServerManager {
                 .append(".over{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}h1{font-size:20px;font-weight:600;margin:2px 0 0;word-break:break-word}")
                 .append(".list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}a.row{display:flex;align-items:center;gap:12px;padding:13px 16px;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}a.row:last-child{border-bottom:0}a.row:active{background:rgba(127,127,140,.12)}")
                 .append(".ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:rgba(127,127,140,.14);font-size:18px}.dir .ic{background:color-mix(in srgb,var(--pri) 18%,transparent)}.nm{flex:1;min-width:0;word-break:break-word}.sz{color:var(--mut);font-size:12px;flex:none}.empty{padding:34px 16px;text-align:center;color:var(--mut)}</style></head><body><div class=\"wrap\">")
-                .append("<div class=\"top\"><div class=\"logo\">LH</div><div><div class=\"over\">Локальный сервер · LocalHost</div><h1>").append(esc(title)).append("</h1></div></div>")
+                .append("<div class=\"top\"><div class=\"logo\">LH</div><div><div class=\"over\">")
+                .append(tr("Локальный сервер · LocalHost", "Local server · LocalHost"))
+                .append("</div><h1>").append(esc(title)).append("</h1></div></div>")
                 .append("<div class=\"list\">");
         if (!dir.path.isEmpty()) {
             String parent = dir.path.contains("/") ? dir.path.substring(0, dir.path.lastIndexOf('/')) : "";
-            sb.append("<a class=\"row dir\" href=\"/").append(encodePath(parent)).append(parent.isEmpty() ? "" : "/").append("\"><span class=\"ic\">↩</span><span class=\"nm\">На уровень выше</span></a>");
+            sb.append("<a class=\"row dir\" href=\"/").append(encodePath(parent)).append(parent.isEmpty() ? "" : "/").append("\"><span class=\"ic\">↩</span><span class=\"nm\">")
+                    .append(tr("На уровень выше", "Up one level")).append("</span></a>");
         }
         if (dir.children.isEmpty()) {
-            sb.append("<div class=\"empty\">Папка пуста</div>");
+            sb.append("<div class=\"empty\">").append(tr("Папка пуста", "Folder is empty")).append("</div>");
         } else {
             for (Node c : dir.children) {
                 String href = "/" + encodePath(c.path) + (c.dir ? "/" : "");
                 sb.append("<a class=\"row").append(c.dir ? " dir" : "").append("\" href=\"").append(href).append("\">")
                         .append("<span class=\"ic\">").append(c.dir ? "📁" : fileGlyph(c.name)).append("</span>")
                         .append("<span class=\"nm\">").append(esc(c.name)).append(c.dir ? "/" : "").append("</span>")
-                        .append(c.dir ? "<span class=\"sz\">папка</span>" : "<span class=\"sz\">" + humanSize(c.size) + "</span>")
+                        .append(c.dir ? "<span class=\"sz\">" + tr("папка", "folder") + "</span>" : "<span class=\"sz\">" + humanSize(c.size) + "</span>")
                         .append("</a>");
             }
         }
@@ -1270,19 +1328,20 @@ public final class ServerManager {
         return "📄";
     }
 
-    private static String humanSize(long n) {
+    private String humanSize(long n) {
         if (n < 0) return "";
-        if (n < 1024) return n + " Б";
+        boolean en = isEnglish();
+        if (n < 1024) return n + (en ? " B" : " Б");
         double v = n / 1024.0;
-        if (v < 1024) return String.format(Locale.ROOT, v < 10 ? "%.1f КБ" : "%.0f КБ", v);
+        if (v < 1024) return String.format(Locale.ROOT, v < 10 ? "%.1f " + (en ? "KB" : "КБ") : "%.0f " + (en ? "KB" : "КБ"), v);
         v /= 1024.0;
-        if (v < 1024) return String.format(Locale.ROOT, v < 10 ? "%.1f МБ" : "%.0f МБ", v);
+        if (v < 1024) return String.format(Locale.ROOT, v < 10 ? "%.1f " + (en ? "MB" : "МБ") : "%.0f " + (en ? "MB" : "МБ"), v);
         v /= 1024.0;
-        return String.format(Locale.ROOT, "%.1f ГБ", v);
+        return String.format(Locale.ROOT, "%.1f " + (en ? "GB" : "ГБ"), v);
     }
 
-    private static byte[] errorPage(int code, String title, String text) {
-        return ("<!doctype html><html lang=\"ru\"><head><meta charset=\"utf-8\">"
+    private byte[] errorPage(int code, String title, String text) {
+        return ("<!doctype html><html lang=\"" + (isEnglish() ? "en" : "ru") + "\"><head><meta charset=\"utf-8\">"
                 + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
                 + "<title>" + code + " · " + esc(title) + "</title>"
                 + "<style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f8f8fb;color:#1b1b1f;font:15px/1.5 system-ui,-apple-system,Roboto,sans-serif;padding:24px}"

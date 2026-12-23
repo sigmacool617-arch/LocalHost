@@ -13,6 +13,8 @@ import android.webkit.JavascriptInterface;
 
 import org.json.JSONObject;
 
+import java.util.Locale;
+
 /** Мост между интерфейсом (WebView) и нативным сервером. */
 public final class Bridge {
 
@@ -38,6 +40,7 @@ public final class Bridge {
             dev.put("sdk", Build.VERSION.SDK_INT);
             dev.put("android", Build.VERSION.RELEASE == null ? "" : Build.VERSION.RELEASE);
             dev.put("version", "1.0.0");
+            dev.put("lang", Locale.getDefault().getLanguage());
             dev.put("systemDark", activity.isSystemDark());
             String ip = sm.findLanIp();
             dev.put("localIp", ip == null ? "" : ip);
@@ -90,6 +93,15 @@ public final class Bridge {
     }
 
     @JavascriptInterface
+    public void setLang(final String lang) {
+        try {
+            sm.setLang(lang);
+            if (sm.isRunning()) ServerService.start(activity);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @JavascriptInterface
     public String startServer(int port, boolean lan) {
         JSONObject r = sm.startServer(port, lan);
         try {
@@ -133,7 +145,7 @@ public final class Bridge {
                 r = new JSONObject();
                 try {
                     r.put("ok", false);
-                    r.put("error", "Не удалось применить источник.");
+                    r.put("error", sm.tr("Не удалось применить источник.", "Could not apply the source."));
                 } catch (Exception ignored) {
                 }
             }
@@ -183,10 +195,19 @@ public final class Bridge {
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 activity.startActivity(i);
             } catch (Throwable t) {
-                activity.emitEvent("toast", "{\"text\":\"Не нашлось браузера для открытия адреса\"}");
+                emitToast(sm.tr("Не нашлось браузера для открытия адреса", "No browser found to open the address"));
             }
         });
         return "ok";
+    }
+
+    private void emitToast(final String text) {
+        try {
+            JSONObject o = new JSONObject();
+            o.put("text", text);
+            activity.emitEvent("toast", o.toString());
+        } catch (Throwable ignored) {
+        }
     }
 
     @JavascriptInterface
@@ -215,9 +236,12 @@ public final class Bridge {
                 i.putExtra("c_primaryContainer", t.optString("primaryContainer", "#E9DDFF"));
                 i.putExtra("c_onPrimaryContainer", t.optString("onPrimaryContainer", "#4D3D75"));
                 i.putExtra("dark", t.optBoolean("dark", false));
+                String lang = t.optString("lang", "");
+                if ("ru".equals(lang) || "en".equals(lang)) sm.setLang(lang);
+                i.putExtra("lang", "en".equals(sm.getLang()) ? "en" : "ru");
                 activity.startActivity(i);
             } catch (Throwable e) {
-                activity.emitEvent("toast", "{\"text\":\"Не удалось открыть просмотр\"}");
+                emitToast(sm.tr("Не удалось открыть просмотр", "Could not open preview"));
             }
         });
         return "ok";

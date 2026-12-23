@@ -127,7 +127,8 @@ public class MainActivity extends Activity {
                     JSONObject o = new JSONObject();
                     o.put("ok", false);
                     o.put("purpose", pendingPurpose);
-                    o.put("error", "На этом устройстве нет системного выбора файлов.");
+                    o.put("error", sm.tr("На этом устройстве нет системного выбора файлов.",
+                            "This device has no system file picker."));
                     emitEvent("picker", o.toString());
                 } catch (Exception ignored) {
                 }

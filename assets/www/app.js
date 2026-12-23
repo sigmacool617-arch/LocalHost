@@ -116,7 +116,7 @@ function doStart(opts) {
   opts = opts || {};
   if (A.busy) return;
   const port = A.state.port;
-  if (!validPort(port)) { showSnack('Сначала укажите порт от 1024 до 49151'); return; }
+  if (!validPort(port)) { showSnack(t('Сначала укажите порт от 1024 до 49151')); return; }
   A.portDraftRaw = null;
   saveState();
   A.busy = true; A.busyLabel = 'Запуск…';
@@ -130,13 +130,13 @@ function doStart(opts) {
       resetLogTracking();
       if (r.snapshot) applySnapshot(r.snapshot);
       renderServer(); renderPresets(); renderJournal();
-      if (!opts.silent) showSnack('Сервер запущен на порту ' + port + (A.state.lan ? ' · доступен по Wi‑Fi' : ''));
+      if (!opts.silent) showSnack(t('Сервер запущен на порту {port}{lan}', { port: port, lan: A.state.lan ? t(' · доступен по Wi‑Fi') : '' }));
     } else {
       const code = r && r.code;
       if (code === 'busy') A.portStatus = { key: port + '|' + (A.state.lan ? '1' : '0'), status: 'busy' };
       renderServer();
       scheduleCheckPort(0);
-      showSnack((r && r.error) || 'Не удалось запустить сервер', null, null, 4200);
+      showSnack((r && r.error) || t('Не удалось запустить сервер'), null, null, 4200);
     }
   }, 50);
 }
@@ -154,13 +154,13 @@ function doStop(opts) {
     else { A.snap.running = false; }
     renderServer(); renderPresets(); renderJournal();
     scheduleCheckPort(0);
-    if (!opts.silent) showSnack('Сервер остановлен');
+    if (!opts.silent) showSnack(t('Сервер остановлен'));
   }, 40);
 }
 
 function startServerAt(port, lan, cb) {
   if (!validPort(port)) {
-    const r = { ok: false, code: 'invalid', error: 'Порт должен быть от 1024 до 49151' };
+    const r = { ok: false, code: 'invalid', error: t('Порт должен быть от 1024 до 49151') };
     showSnack(r.error);
     if (cb) cb(r);
     return;
@@ -184,7 +184,7 @@ function startServerAt(port, lan, cb) {
       renderServer();
       scheduleCheckPort(0);
     }
-    if (cb) cb(r || { ok: false, error: 'Не удалось запустить сервер' });
+    if (cb) cb(r || { ok: false, error: t('Не удалось запустить сервер') });
   }, 50);
 }
 
@@ -195,12 +195,12 @@ function applySourceNative(mode, uri, name, newPort) {
       const old = A.pendingSource;
       A.pendingSource = null;
       clearTimeout(old.timer);
-      old.resolve({ ok: false, error: 'Операция отменена новым выбором' });
+      old.resolve({ ok: false, error: t('Операция отменена новым выбором') });
     }
     const timer = setTimeout(() => {
       if (A.pendingSource && A.pendingSource.timer === timer) {
         A.pendingSource = null;
-        resolve({ ok: false, error: 'Превышено время ожидания. Попробуйте ещё раз.' });
+        resolve({ ok: false, error: t('Превышено время ожидания. Попробуйте ещё раз.') });
       }
     }, 60000);
     A.pendingSource = { resolve, timer };
@@ -211,7 +211,7 @@ function applySourceNative(mode, uri, name, newPort) {
       if (A.pendingSource && A.pendingSource.timer === timer) {
         A.pendingSource = null;
         clearTimeout(timer);
-        resolve({ ok: false, error: 'Не удалось запустить применение источника' });
+        resolve({ ok: false, error: t('Не удалось запустить применение источника') });
       }
     }
   });
@@ -224,12 +224,12 @@ async function applySourceFlow(mode, uri, name, opts) {
   const r = await applySourceNative(mode, uri, name, opts.newPort || 0);
   A.applyingSource = false;
   if (!r) {
-    showSnack('Не удалось применить источник');
+    showSnack(t('Не удалось применить источник'));
     renderServer();
     return null;
   }
   if (!r.ok) {
-    showSnack(r.error || 'Не удалось применить источник', null, null, 4200);
+    showSnack(r.error || t('Не удалось применить источник'), null, null, 4200);
     renderServer();
     if (!A.snap.running) scheduleCheckPort(0);
     return r;
@@ -238,11 +238,11 @@ async function applySourceFlow(mode, uri, name, opts) {
   renderServer(); renderPresets(); updateTabsUI();
   if (!opts.silent) {
     if (r.wasRunning) {
-      if (r.restartError) showSnack('Источник сохранён, но сервер не перезапустился: ' + r.restartError, null, null, 4800);
-      else if (r.restarted) showSnack('Источник изменён — сервер перезапущен');
-      else showSnack('Источник изменён');
+      if (r.restartError) showSnack(t('Источник сохранён, но сервер не перезапустился: {err}', { err: r.restartError }), null, null, 4800);
+      else if (r.restarted) showSnack(t('Источник изменён — сервер перезапущен'));
+      else showSnack(t('Источник изменён'));
     } else {
-      showSnack('Источник изменён');
+      showSnack(t('Источник изменён'));
     }
   }
   if (!A.snap.running) scheduleCheckPort(0);
@@ -254,7 +254,7 @@ function handleSourceAppliedEvent(d) {
   if (p) {
     A.pendingSource = null;
     clearTimeout(p.timer);
-    p.resolve((d && typeof d === 'object') ? d : { ok: false, error: 'Нет ответа от сервера' });
+    p.resolve((d && typeof d === 'object') ? d : { ok: false, error: t('Нет ответа от сервера') });
   } else if (d && d.snapshot) {
     applySnapshot(d.snapshot);
     renderServer(); renderPresets(); updateTabsUI();
@@ -265,7 +265,7 @@ function handleSourceAppliedEvent(d) {
 function handlePickerEvent(d) {
   if (d.purpose === 'preset') { handlePresetPicked(d); return; }
   if (d.cancelled) return;
-  if (!d.ok) { showSnack(d.error || 'Не удалось прочитать источник', null, null, 4200); return; }
+  if (!d.ok) { showSnack(d.error || t('Не удалось прочитать источник'), null, null, 4200); return; }
   const s = d.source || {};
   applySourceFlow(s.mode, s.uri || '', s.name || '');
 }
@@ -290,7 +290,7 @@ function presetSourceArgs(p) {
 async function applyPreset(id) {
   const p = findPreset(id);
   if (!p) return;
-  if (A.busy || A.applyingSource) { showSnack('Дождитесь завершения операции'); return; }
+  if (A.busy || A.applyingSource) { showSnack(t('Дождитесь завершения операции')); return; }
   const hasSrc = presetHasSource(p);
   A.state.port = p.port; A.portDraftRaw = null; saveState();
   if (A.snap.running) {
@@ -302,19 +302,19 @@ async function applyPreset(id) {
       A.busy = false; A.busyLabel = '';
       if (r && r.ok) {
         if (r.snapshot) applySnapshot(r.snapshot);
-        if (r.restartError) showSnack('Пресет сохранён, но сервер не перезапустился: ' + r.restartError, null, null, 4800);
-        else showSnack('Пресет «' + p.name + '» применён');
+        if (r.restartError) showSnack(t('Пресет сохранён, но сервер не перезапустился: {err}', { err: r.restartError }), null, null, 4800);
+        else showSnack(t('Пресет «{name}» применён', { name: presetDisplayName(p.name) }));
       } else {
-        showSnack((r && r.error) || 'Не удалось применить пресет', null, null, 4200);
+        showSnack((r && r.error) || t('Не удалось применить пресет'), null, null, 4200);
       }
       renderServer(); renderPresets();
     } else if (A.snap.port === p.port) {
-      showSnack('Пресет «' + p.name + '» уже активен');
+      showSnack(t('Пресет «{name}» уже активен', { name: presetDisplayName(p.name) }));
     } else {
       renderServer();
       startServerAt(p.port, A.state.lan, (r) => {
-        if (r && r.ok) showSnack('Пресет «' + p.name + '» применён — сервер перезапущен на порту ' + p.port);
-        else showSnack((r && r.error) || 'Не удалось перезапустить сервер', null, null, 4200);
+        if (r && r.ok) showSnack(t('Пресет «{name}» применён — сервер перезапущен на порту {port}', { name: presetDisplayName(p.name), port: p.port }));
+        else showSnack((r && r.error) || t('Не удалось перезапустить сервер'), null, null, 4200);
         renderPresets();
       });
     }
@@ -322,9 +322,9 @@ async function applyPreset(id) {
     if (hasSrc) {
       const args = presetSourceArgs(p);
       const r = await applySourceFlow(args[0], args[1], args[2], { silent: true });
-      if (r && r.ok) showSnack('Пресет «' + p.name + '» применён');
+      if (r && r.ok) showSnack(t('Пресет «{name}» применён', { name: presetDisplayName(p.name) }));
     } else {
-      showSnack('Пресет «' + p.name + '» применён: порт ' + p.port);
+      showSnack(t('Пресет «{name}» применён: порт {port}', { name: presetDisplayName(p.name), port: p.port }));
     }
     renderServer(); renderPresets();
     scheduleCheckPort(0);
@@ -337,7 +337,7 @@ async function applyPreset(id) {
 async function launchPreset(id) {
   const p = findPreset(id);
   if (!p) return;
-  if (A.busy || A.applyingSource) { showSnack('Дождитесь завершения операции'); return; }
+  if (A.busy || A.applyingSource) { showSnack(t('Дождитесь завершения операции')); return; }
   const hasSrc = presetHasSource(p);
   A.state.port = p.port; A.portDraftRaw = null; saveState();
 
@@ -350,16 +350,16 @@ async function launchPreset(id) {
       A.busy = false; A.busyLabel = '';
       if (r && r.ok) {
         if (r.snapshot) applySnapshot(r.snapshot);
-        if (r.restartError) showSnack('Не удалось перезапустить сервер: ' + r.restartError, null, null, 4800);
-        else showSnack('Пресет «' + p.name + '» запущен на порту ' + p.port);
+        if (r.restartError) showSnack(t('Не удалось перезапустить сервер: {err}', { err: r.restartError }), null, null, 4800);
+        else showSnack(t('Пресет «{name}» запущен на порту {port}', { name: presetDisplayName(p.name), port: p.port }));
       } else {
-        showSnack((r && r.error) || 'Не удалось запустить пресет', null, null, 4200);
+        showSnack((r && r.error) || t('Не удалось запустить пресет'), null, null, 4200);
       }
       renderServer(); renderPresets(); updateTabsUI();
     } else {
       startServerAt(p.port, A.state.lan, (r) => {
-        if (r && r.ok) showSnack('Пресет «' + p.name + '» запущен на порту ' + p.port);
-        else showSnack((r && r.error) || 'Не удалось запустить пресет', null, null, 4200);
+        if (r && r.ok) showSnack(t('Пресет «{name}» запущен на порту {port}', { name: presetDisplayName(p.name), port: p.port }));
+        else showSnack((r && r.error) || t('Не удалось запустить пресет'), null, null, 4200);
         renderPresets();
       });
     }
@@ -375,8 +375,8 @@ async function launchPreset(id) {
   }
   switchTab('server');
   startServerAt(p.port, A.state.lan, (r) => {
-    if (r && r.ok) showSnack('Пресет «' + p.name + '» запущен на порту ' + p.port + (A.state.lan ? ' · доступен по Wi‑Fi' : ''));
-    else showSnack((r && r.error) || 'Не удалось запустить пресет', null, null, 4200);
+    if (r && r.ok) showSnack(t('Пресет «{name}» запущен на порту {port}', { name: presetDisplayName(p.name), port: p.port }) + (A.state.lan ? t(' · доступен по Wi‑Fi') : ''));
+    else showSnack((r && r.error) || t('Не удалось запустить пресет'), null, null, 4200);
     renderPresets(); updateTabsUI();
   });
   renderPresets();
@@ -387,10 +387,10 @@ function openPresetMenu(anchor, id) {
   const p = findPreset(id);
   if (!p) return;
   openMenu(anchor, [
-    { icon: 'check', label: 'Применить', onClick: () => applyPreset(id) },
-    { icon: 'edit', label: 'Изменить', onClick: () => openPresetSheet(id) },
-    { icon: 'folder_copy', label: 'Дублировать', onClick: () => duplicatePreset(id) },
-    { icon: 'delete', label: 'Удалить', danger: true, onClick: () => confirmDeletePreset(id, false) }
+    { icon: 'check', label: t('Применить'), onClick: () => applyPreset(id) },
+    { icon: 'edit', label: t('Изменить'), onClick: () => openPresetSheet(id) },
+    { icon: 'folder_copy', label: t('Дублировать'), onClick: () => duplicatePreset(id) },
+    { icon: 'delete', label: t('Удалить'), danger: true, onClick: () => confirmDeletePreset(id, false) }
   ]);
 }
 
@@ -406,7 +406,7 @@ function duplicatePreset(id) {
   A.state.presets.splice(idx + 1, 0, copy);
   saveState();
   renderPresets(); updateTabsUI();
-  showSnack('Создана копия пресета');
+  showSnack(t('Создана копия пресета'));
 }
 
 function confirmDeletePreset(id, fromSheet) {
@@ -414,11 +414,11 @@ function confirmDeletePreset(id, fromSheet) {
   if (!p) return;
   openDialog({
     icon: 'delete', danger: true,
-    title: 'Удалить пресет?',
-    text: 'Пресет <b>' + esc(p.name) + '</b> (порт ' + p.port + ') будет удалён. Сразу после удаления его можно вернуть.',
+    title: t('Удалить пресет?'),
+    text: t('Пресет <b>{name}</b> (порт {port}) будет удалён. Сразу после удаления его можно вернуть.', { name: esc(presetDisplayName(p.name)), port: p.port }),
     actions: [
-      { label: 'Отмена' },
-      { label: 'Удалить', danger: true, onClick: () => doDeletePreset(id, fromSheet) }
+      { label: t('Отмена') },
+      { label: t('Удалить'), danger: true, onClick: () => doDeletePreset(id, fromSheet) }
     ]
   });
 }
@@ -430,7 +430,7 @@ function doDeletePreset(id, fromSheet) {
   saveState();
   if (fromSheet) closeSheet();
   renderPresets(); updateTabsUI();
-  showSnack('Пресет «' + removed.name + '» удалён', 'Вернуть', () => {
+  showSnack(t('Пресет «{name}» удалён', { name: presetDisplayName(removed.name) }), t('Вернуть'), () => {
     A.state.presets.splice(Math.min(idx, A.state.presets.length), 0, removed);
     saveState(); renderPresets(); updateTabsUI();
   }, 5000);
@@ -439,15 +439,15 @@ function doDeletePreset(id, fromSheet) {
 function confirmResetPresets() {
   openDialog({
     icon: 'restart_alt',
-    title: 'Сбросить пресеты?',
-    text: 'Список вернётся к пяти стандартным пресетам: <b>LocalHost, Vite, Python http.server, Live Server и Node.js</b>. Ваши пресеты будут удалены.',
+    title: t('Сбросить пресеты?'),
+    text: t('Список вернётся к пяти стандартным пресетам: <b>LocalHost, Vite, Python http.server, Live Server и Node.js</b>. Ваши пресеты будут удалены.'),
     actions: [
-      { label: 'Отмена' },
+      { label: t('Отмена') },
       {
-        label: 'Сбросить', onClick: () => {
+        label: t('Сбросить'), onClick: () => {
           A.state.presets = defaultPresets();
           saveState(); renderPresets(); updateTabsUI();
-          showSnack('Пресеты сброшены к стандартным');
+          showSnack(t('Пресеты сброшены к стандартным'));
         }
       }
     ]
@@ -458,14 +458,14 @@ function handlePresetPicked(d) {
   if (d.cancelled) return;
   const pd = A.presetDraft;
   if (!pd || A.sheetKind !== 'preset') return;
-  if (!d.ok) { showSnack(d.error || 'Не удалось прочитать источник', null, null, 4200); return; }
+  if (!d.ok) { showSnack(d.error || t('Не удалось прочитать источник'), null, null, 4200); return; }
   const s = d.source || {};
   pd.mode = s.mode === 'file' ? 'file' : 'tree';
   pd.uri = s.uri || '';
   pd.sourceName = s.name || '';
   pd.count = Number(s.count) || 0;
   renderPresetSheet(true);
-  showSnack('Источник выбран: ' + (pd.sourceName || 'без названия'));
+  showSnack(t('Источник выбран: {name}', { name: pd.sourceName || t('без названия') }));
 }
 
 function savePresetFromSheet() {
@@ -476,18 +476,18 @@ function savePresetFromSheet() {
   if (!name) {
     const el = $('pfName');
     if (el) { el.classList.add('err'); try { el.focus(); } catch (e) { } }
-    showSnack('Введите название пресета');
+    showSnack(t('Введите название пресета'));
     return;
   }
   if (info.invalid) {
     const el = $('pfPort');
     if (el) { try { el.focus(); } catch (e) { } }
-    showSnack('Порт должен быть целым числом от 1024 до 49151');
+    showSnack(t('Порт должен быть целым числом от 1024 до 49151'));
     return;
   }
   const srcMode = pd.mode === 'tree' || pd.mode === 'file';
   if (srcMode && !pd.uri) {
-    showSnack(pd.mode === 'file' ? 'Выберите HTML-файл для пресета' : 'Выберите папку с сайтом для пресета');
+    showSnack(t(pd.mode === 'file' ? 'Выберите HTML-файл для пресета' : 'Выберите папку с сайтом для пресета'));
     return;
   }
   const data = {
@@ -503,12 +503,12 @@ function savePresetFromSheet() {
     if (!p) { closeSheet(); return; }
     Object.assign(p, data);
     saveState(); renderPresets(); updateTabsUI(); closeSheet();
-    showSnack('Пресет сохранён');
+    showSnack(t('Пресет сохранён'));
   } else {
     const p = Object.assign({ id: genId(), icon: pickIcon(name), tint: (A.state.presets.length || 0) % 5 }, data);
     A.state.presets.push(p);
     saveState(); renderPresets(); updateTabsUI(); closeSheet();
-    showSnack('Пресет «' + name + '» создан');
+    showSnack(t('Пресет «{name}» создан', { name: presetDisplayName(name) }));
   }
 }
 
@@ -517,17 +517,17 @@ function confirmClearLogs() {
   if (!A.snap.logs || !A.snap.logs.length) return;
   openDialog({
     icon: 'delete_sweep', danger: true,
-    title: 'Очистить журнал?',
-    text: 'Все записи журнала, счётчики запросов и объём отданных данных будут сброшены.' + (A.snap.running ? ' Сервер продолжит работу.' : ''),
+    title: t('Очистить журнал?'),
+    text: t('Все записи журнала, счётчики запросов и объём отданных данных будут сброшены.') + (A.snap.running ? t(' Сервер продолжит работу.') : ''),
     actions: [
-      { label: 'Отмена' },
+      { label: t('Отмена') },
       {
-        label: 'Очистить', danger: true, onClick: () => {
+        label: t('Очистить'), danger: true, onClick: () => {
           resetLogTracking();
           try { B.call('clearLogs'); } catch (e) { }
           pollOnce(true);
           renderJournal(); updateTabsUI();
-          showSnack('Журнал очищен');
+          showSnack(t('Журнал очищен'));
         }
       }
     ]
@@ -545,7 +545,7 @@ function onThemeMode(mode) {
 function onPalette(id) {
   if (id !== 'dynamic' && !PALETTES.some(p => p.id === id)) return;
   if (id === 'dynamic' && !A.device.dynamicAvailable) {
-    showSnack('Динамический цвет доступен на Android 12+ и берётся из обоев');
+    showSnack(t('Динамический цвет доступен на Android 12+ и берётся из обоев'));
     return;
   }
   if (A.state.theme.palette === id) return;
@@ -565,25 +565,48 @@ function toggleAutoStart() {
   A.state.autoStart = !A.state.autoStart;
   saveState();
   renderDesign();
-  showSnack(A.state.autoStart ? 'Сервер будет запускаться при открытии приложения' : 'Автозапуск при открытии выключен');
+  showSnack(A.state.autoStart ? t('Сервер будет запускаться при открытии приложения') : t('Автозапуск при открытии выключен'));
+}
+
+function onLang(lang) {
+  if (['system', 'ru', 'en'].indexOf(lang) < 0 || A.state.lang === lang) return;
+  A.state.lang = lang;
+  saveState();
+  applyLanguage();
+}
+
+function applyLanguage() {
+  const lang = currentLang();
+  document.documentElement.lang = lang;
+  syncNativeLang();
+  applyStaticI18n();
+  if (A.menuOpen) closeMenu();
+  if (A.dialogOpen) closeDialog();
+  if (!A.state) return;
+  renderAll();
+  const kind = A.sheetKind;
+  if (kind === 'source') openSourceSheet();
+  else if (kind === 'preset') renderPresetSheet(true);
+  else if (kind === 'about') openAboutSheet();
+  else if (kind === 'credits') openCreditsSheet();
 }
 
 /* ---------- Открытие сайта ---------- */
 function copyToClipboard(text, okMsg) {
   if (!text) return;
   const r = B.call('copyText', text);
-  showSnack(r === 'error' ? 'Не удалось скопировать' : (okMsg || 'Скопировано'));
+  showSnack(r === 'error' ? t('Не удалось скопировать') : (okMsg || t('Скопировано')));
 }
 
 function openBrowser() {
-  if (!A.snap.running) { showSnack('Сначала запустите сервер'); return; }
+  if (!A.snap.running) { showSnack(t('Сначала запустите сервер')); return; }
   const url = A.snap.url || ('http://127.0.0.1:' + A.snap.port);
   const r = B.call('openExternal', url);
-  if (r === 'error') showSnack('Не нашлось браузера для открытия адреса');
+  if (r === 'error') showSnack(t('Не нашлось браузера для открытия адреса'));
 }
 
 function openPreview() {
-  if (!A.snap.running) { showSnack('Сначала запустите сервер'); return; }
+  if (!A.snap.running) { showSnack(t('Сначала запустите сервер')); return; }
   const url = A.snap.url || ('http://127.0.0.1:' + A.snap.port);
   const T = A.theme || {};
   const payload = JSON.stringify({
@@ -592,10 +615,10 @@ function openPreview() {
     outlineVariant: T.outlineVariant, error: T.error, errorContainer: T.errorContainer,
     onErrorContainer: T.onErrorContainer, inverseSurface: T.inverseSurface,
     inverseOnSurface: T.inverseOnSurface, primaryContainer: T.primaryContainer,
-    onPrimaryContainer: T.onPrimaryContainer, dark: !!T.dark
+    onPrimaryContainer: T.onPrimaryContainer, dark: !!T.dark, lang: currentLang()
   });
   const r = B.call('openPreview', url, payload);
-  if (r === 'error') showSnack('Не удалось открыть просмотр');
+  if (r === 'error') showSnack(t('Не удалось открыть просмотр'));
 }
 
 /* ---------- Снимки и опрос ---------- */
@@ -643,10 +666,12 @@ function refreshDevice() {
     const b = JSON.parse(raw);
     if (!b || !b.device) return;
     const prev = A.device;
+    const prevLang = currentLang();
     A.device = Object.assign({}, prev, b.device);
     const dynChanged = !!prev.dynamicAvailable !== !!A.device.dynamicAvailable;
     const seedChanged = (prev.wallpaperSeed || '') !== (A.device.wallpaperSeed || '');
     if (!A.state) return;
+    const langChanged = currentLang() !== prevLang;
     if (A.state.theme.palette === 'dynamic' && !A.device.dynamicAvailable) {
       A.state.theme.palette = 'indigo';
       saveState();
@@ -656,6 +681,7 @@ function refreshDevice() {
     } else {
       renderDesign();
     }
+    if (langChanged) applyLanguage();
   } catch (e) { }
 }
 
@@ -724,8 +750,8 @@ function bindEvents() {
   });
   $('btnOpen').addEventListener('click', openBrowser);
   $('btnPreview').addEventListener('click', openPreview);
-  $('btnCopyUrl').addEventListener('click', () => copyToClipboard($('heroUrl').textContent, 'Адрес скопирован'));
-  $('btnCopyLan').addEventListener('click', () => copyToClipboard($('heroLanUrl').textContent, 'Адрес для локальной сети скопирован'));
+  $('btnCopyUrl').addEventListener('click', () => copyToClipboard($('heroUrl').textContent, t('Адрес скопирован')));
+  $('btnCopyLan').addEventListener('click', () => copyToClipboard($('heroLanUrl').textContent, t('Адрес для локальной сети скопирован')));
   $('sourceCard').addEventListener('click', openSourceSheet);
   $('sourceCard').addEventListener('keydown', e => {
     if (e.target !== $('sourceCard')) return;
@@ -770,6 +796,11 @@ function bindEvents() {
   $('segContrast').addEventListener('click', e => {
     const b = e.target.closest('[data-contrast]');
     if (b) onContrast(b.dataset.contrast);
+  });
+  const segLang = $('segLang');
+  if (segLang) segLang.addEventListener('click', e => {
+    const b = e.target.closest('[data-lang]');
+    if (b) onLang(b.dataset.lang);
   });
   $('autoStartSwitch').addEventListener('click', toggleAutoStart);
   $('btnAbout').addEventListener('click', openAboutSheet);
@@ -853,6 +884,7 @@ function maybeAutoStart() {
 }
 
 function init() {
+  recordStaticI18n();
   hydrateIcons(document);
   let boot = {};
   try {
@@ -871,6 +903,9 @@ function init() {
   A.lastLogsKey = '';
   A.lastTopLogId = 0;
 
+  document.documentElement.lang = currentLang();
+  syncNativeLang();
+  applyStaticI18n();
   applyTheme({ silent: true });
   renderAll();
   bindEvents();
